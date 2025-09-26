@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timedelta
 from bson import ObjectId
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template # Added render_template
 from flask_cors import CORS
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
@@ -19,9 +19,10 @@ from twilio.rest import Client
 # --- App Initialization & Configuration ---
 logging.basicConfig(level=logging.INFO)
 load_dotenv()
-app = Flask(__name__)
+app = Flask(__name__, template_folder='templates', static_folder='static')
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 CORS(app, supports_credentials=True)
+app.config['SESSION_COOKIE_SECURE'] = False
 bcrypt = Bcrypt(app)
 
 # --- Twilio Configuration ---
@@ -43,27 +44,22 @@ contacts_collection = db.contacts
 
 # --- Mock Data and Geospatial Index for Doctors ---
 def setup_doctors():
-    """Ensures there is mock doctor data and a geospatial index."""
     if doctors_collection.count_documents({}) == 0:
         logging.info("No doctors found, inserting mock data...")
         mock_doctors = [
-            {"name": "Dr. Anjali Sharma", "specialty": "Cognitive Behavioral Therapy", "price": 1500, "availability": "Mon-Fri, 9am-5pm", "location": {"type": "Point", "coordinates": [77.216721, 28.644800]}}, # Delhi
-            {"name": "Dr. Rohan Mehta", "specialty": "Psychiatry & Mindfulness", "price": 2000, "availability": "Tue-Sat, 11am-7pm", "location": {"type": "Point", "coordinates": [72.8777, 19.0760]}}, # Mumbai
-            {"name": "Dr. Priya Desai", "specialty": "Adolescent Psychology", "price": 1200, "availability": "Mon-Wed, 10am-6pm", "location": {"type": "Point", "coordinates": [77.5946, 12.9716]}}, # Bangalore
-            {"name": "Dr. Vikram Singh", "specialty": "Stress & Anxiety Management", "price": 1800, "availability": "Wed-Sun, 8am-2pm", "location": {"type": "Point", "coordinates": [80.2707, 13.0827]}}, # Chennai
+            {"name": "Dr. Anjali Sharma", "specialty": "Cognitive Behavioral Therapy", "price": 1500, "availability": "Mon-Fri, 9am-5pm", "location": {"type": "Point", "coordinates": [77.216721, 28.644800]}},
+            {"name": "Dr. Rohan Mehta", "specialty": "Psychiatry & Mindfulness", "price": 2000, "availability": "Tue-Sat, 11am-7pm", "location": {"type": "Point", "coordinates": [72.8777, 19.0760]}},
         ]
         doctors_collection.insert_many(mock_doctors)
-        logging.info("Mock doctors inserted.")
-    
     if "location_2dsphere" not in doctors_collection.index_information():
         doctors_collection.create_index([("location", "2dsphere")], name="location_2dsphere")
-        logging.info("Created 2dsphere index on doctors collection.")
 
 setup_doctors()
 
 # --- User Login Management ---
 login_manager = LoginManager()
 login_manager.init_app(app)
+login_manager.login_view = 'login' # Redirect to the login route if user is not logged in
 
 class User(UserMixin):
     def __init__(self, user_data):
@@ -73,10 +69,7 @@ class User(UserMixin):
 
 @login_manager.user_loader
 def load_user(user_id):
-    try:
-        user_data = users_collection.find_one({"_id": ObjectId(user_id)})
-    except Exception:
-        return None
+    user_data = users_collection.find_one({"_id": ObjectId(user_id)})
     return User(user_data) if user_data else None
 
 # --- Load AI Models ---
@@ -92,35 +85,75 @@ except Exception as e:
 
 # --- API Endpoints ---
 
-# == AUTHENTICATION ROUTES ==
-@app.route('/register', methods=['POST'])
+# == AUTHENTICATION ROUTES (FIXED) ==
+@app.route('/register', methods=['GET', 'POST'])
 def register():
-    data = request.get_json(); username = data.get('username'); password = data.get('password')
-    if not username or not password: return jsonify({"error": "Username and password required"}), 400
-    if users_collection.find_one({'username': username}): return jsonify({"error": "Username already exists"}), 409
-    hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
-    users_collection.insert_one({'username': username, 'password': hashed_password, 'role': 'student'})
-    return jsonify({"message": "User registered successfully"}), 201
+    if request.method == 'POST':
+        data = request.get_json(); username = data.get('username'); password = data.get('password')
+        if not username or not password: return jsonify({"error": "Username and password required"}), 400
+        if users_collection.find_one({'username': username}): return jsonify({"error": "Username already exists"}), 409
+        hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+        users_collection.insert_one({'username': username, 'password': hashed_password, 'role': 'student'})
+        return jsonify({"message": "User registered successfully"}), 201
+    # This handles the GET request to simply show the page
+    return render_template('register.html')
 
-@app.route('/login', methods=['POST'])
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    data = request.get_json(); username = data.get('username'); password = data.get('password')
-    user_data = users_collection.find_one({'username': username})
-    if user_data and bcrypt.check_password_hash(user_data['password'], password):
-        user = User(user_data); login_user(user)
-        return jsonify({"message": "Login successful", "username": user.username}), 200
-    return jsonify({"error": "Invalid username or password"}), 401
+    if request.method == 'POST':
+        data = request.get_json(); username = data.get('username'); password = data.get('password')
+        user_data = users_collection.find_one({'username': username})
+        if user_data and bcrypt.check_password_hash(user_data['password'], password):
+            user = User(user_data); login_user(user)
+            return jsonify({"message": "Login successful", "username": user.username}), 200
+        return jsonify({"error": "Invalid username or password"}), 401
+    # This handles the GET request to simply show the page
+    return render_template('login.html')
 
 @app.route('/logout')
 @login_required
 def logout():
-    logout_user(); return jsonify({"message": "Logout successful"}), 200
+    logout_user()
+    return jsonify({"message": "Logout successful"}), 200
 
 @app.route('/@me')
 @login_required
 def get_current_user():
     return jsonify({"username": current_user.username})
 
+# == HTML SERVING ROUTES ==
+@app.route('/')
+@login_required
+def index_page():
+    return render_template('index.html')
+
+@app.route('/chat-page')
+@login_required
+def chat_page():
+    return render_template('chat.html')
+
+@app.route('/checkin-page')
+@login_required
+def checkin_page():
+    return render_template('checkIn.html')
+
+@app.route('/doctors-page')
+@login_required
+def doctors_page():
+    return render_template('doctors.html')
+
+@app.route('/rewards-page')
+@login_required
+def rewards_page():
+    return render_template('final.html')
+
+@app.route('/admin-page')
+@login_required
+def admin_page():
+    if current_user.role != 'admin': return "Unauthorized", 403
+    return render_template('admin.html')
+
+# (The rest of your API routes for chat, analyze, goals, etc. remain unchanged)
 # == STUDENT FEATURES ==
 @app.route('/chat', methods=['POST'])
 @login_required
@@ -192,7 +225,6 @@ def get_goals():
     for goal in user_goals: goal["_id"] = str(goal["_id"])
     return jsonify(user_goals)
 
-# == ADMIN FEATURES ==
 @app.route('/admin/reports', methods=['GET'])
 @login_required
 def get_admin_reports():
@@ -206,7 +238,6 @@ def get_admin_reports():
         report["needs_attention"] = high_stress_count >= 3
     return jsonify(all_reports)
 
-# == DOCTOR FEATURES ==
 @app.route('/doctors', methods=['GET'])
 @login_required
 def get_nearby_doctors():
@@ -227,7 +258,6 @@ def start_video_call():
     logging.info(f"User {current_user.id} starting call with doctor {doctor_id} at {video_call_url}")
     return jsonify({"url": video_call_url})
 
-# == EMERGENCY CONTACTS & SOS FEATURES ==
 @app.route('/contacts', methods=['POST'])
 @login_required
 def add_contact():
@@ -272,3 +302,4 @@ def trigger_sos_alert():
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
+

@@ -115,7 +115,7 @@
                 </button>
             </div>
         </header>
-
+        
         <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
             <div class="card md:col-span-2 lg:col-span-2 lg:row-span-2 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
@@ -135,9 +135,17 @@
                 <h2 class="text-xl font-bold text-slate-900 dark:text-white">AI Companion</h2>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 flex-grow">A safe space to explore your thoughts and feelings.</p>
                 <div class="mt-6 space-y-3">
-                    <a href="chat.html" class="block w-full text-center font-semibold bg-slate-800 dark:bg-white text-white dark:text-slate-900 py-3 px-6 rounded-lg hover:bg-slate-700 dark:hover:bg-slate-200 transition-colors no-underline">Start Chat</a>
-                    <a href="checkin.html" class="block w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">Daily Check-In</a>
+                    <a href="/chat-page" class="block w-full text-center font-semibold bg-slate-800 dark:bg-white text-white dark:text-slate-900 py-3 px-6 rounded-lg hover:bg-slate-700 dark:hover:bg-slate-200 transition-colors no-underline">Start Chat</a>
+                    <a href="/checkin-page" class="block w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">Daily Check-In</a>
                 </div>
+            </div>
+
+            <div class="card rounded-2xl p-6 flex flex-col">
+                <h2 class="text-xl font-bold mb-2 text-slate-900 dark:text-white">Voice Chat</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Speak with your AI companion using voice.</p>
+                <button onclick="showVoiceChatPlaceholder()" class="w-full text-center font-semibold bg-purple-500 text-white py-3 px-6 rounded-lg hover:bg-purple-600 transition-colors">
+                    Start Voice Chat
+                </button>
             </div>
 
             <div class="card rounded-2xl p-6">
@@ -177,17 +185,17 @@
                  <h2 class="text-xl font-bold text-slate-900 dark:text-white">Your Journey</h2>
                 <div id="accomplishment-summary" class="flex-grow flex flex-col items-center justify-center text-center my-2"></div>
                 <div class="mt-auto border-t border-white/20 dark:border-white/10 pt-4">
-                    <a href="final.html" class="block w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">View All Rewards</a>
+                    <a href="/rewards-page" class="block w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">View All Rewards</a>
                 </div>
             </div>
-
+            
             <div class="card md:col-span-2 lg:col-span-4 rounded-2xl p-8 flex flex-col lg:flex-row gap-8">
                 <div class="lg:w-1/2">
                      <h2 class="text-xl font-bold mb-4 text-slate-900 dark:text-white">Professional Help</h2>
                      <div id="nearby-doctors-list" class="space-y-3">
                          <p id="doctors-loading-text" class="text-slate-500 dark:text-slate-400 text-sm">Checking for doctors nearby...</p>
                      </div>
-                     <a href="doctors.html" class="block mt-4 w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">Find a Professional</a>
+                     <a href="/doctors-page" class="block mt-4 w-full text-center font-semibold bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border border-white/20 dark:border-white/10 text-slate-700 dark:text-slate-300 py-3 px-6 rounded-lg hover:bg-white dark:hover:bg-slate-800 transition-colors no-underline">Find a Professional</a>
                 </div>
                 <div class="hidden lg:block border-l border-white/20 dark:border-white/10"></div>
                 <div class="lg:w-1/2">
@@ -221,7 +229,7 @@
             </div>
         </div>
     </div>
-
+    
     <div id="contacts-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
         <div class="bg-white dark:bg-slate-900/80 backdrop-blur-xl p-8 rounded-2xl max-w-lg w-full border border-white/20 dark:border-white/10">
             <h2 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Manage Emergency Contacts</h2>
@@ -269,13 +277,14 @@
         function openGoalModal() { goalModal.classList.remove('hidden'); }
         function closeGoalModal() { goalModal.classList.add('hidden'); }
         function showEmergencyModal() { document.getElementById('emergency-modal').classList.remove('hidden'); }
+        function showVoiceChatPlaceholder() { alert("Voice Chat is under development and will be available soon!"); }
         
         document.addEventListener('DOMContentLoaded', async () => { await checkUserStatusAndLoadData(); });
 
         async function checkUserStatusAndLoadData() {
             const navMenu = document.getElementById('nav-menu');
             try {
-                const response = await fetch('http://127.0.0.1:5000/@me', { credentials: 'include' });
+                const response = await fetch('/@me', { credentials: 'include' });
                 if (!response.ok) throw new Error('Not logged in');
                 const user = await response.json();
                 navMenu.innerHTML = `<span class="hidden sm:block">Welcome, ${user.username}</span><button onclick="logout()" class="font-semibold text-sm bg-white/50 dark:bg-slate-800/50 py-2 px-4 rounded-full hover:bg-white/80 dark:hover:bg-slate-800/80 backdrop-blur-sm border border-white/20 dark:border-white/10 transition-colors">Logout</button>`;
@@ -286,13 +295,13 @@
                     fetchAndDisplayNearbyDoctors(),
                     fetchAndDisplayAccomplishments()
                 ]);
-            } catch (error) { window.location.href = 'login.html'; }
+            } catch (error) { window.location.href = '/login'; }
         }
         
         async function fetchAndDisplayAccomplishments() {
             const summaryContainer = document.getElementById('accomplishment-summary');
             try {
-                const response = await fetch('http://127.0.0.1:5000/get_my_activity_stats', { credentials: 'include' });
+                const response = await fetch('/get_my_activity_stats', { credentials: 'include' });
                 if (!response.ok) throw new Error("Could not fetch stats");
                 const stats = await response.json();
                 const chatCount = stats.chat_count || 0; const checkinCount = stats.checkin_count || 0;
@@ -308,7 +317,7 @@
             } catch (error) { summaryContainer.innerHTML = `<p class="text-red-500">Could not load rewards.</p>`; }
         }
 
-        async function logout() { await fetch('http://127.0.0.1:5000/logout', { credentials: 'include' }); window.location.href = 'login.html'; }
+        async function logout() { await fetch('/logout', { credentials: 'include' }); window.location.href = '/login'; }
 
         async function updateMentalHealthScore() {
             const statusText = document.getElementById('status-text');
@@ -319,7 +328,7 @@
             progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
 
             try {
-                const response = await fetch('http://127.0.0.1:5000/get_my_report', { credentials: 'include' });
+                const response = await fetch('/get_my_report', { credentials: 'include' });
                 const report = await response.json();
                 
                 statusText.textContent = report.status || 'No Data';
@@ -347,7 +356,7 @@
             navigator.geolocation.getCurrentPosition(async (position) => {
                 const { latitude, longitude } = position.coords;
                 try {
-                    const response = await fetch(`http://127.0.0.1:5000/doctors?lat=${latitude}&lon=${longitude}&limit=2`, { credentials: 'include' });
+                    const response = await fetch(`/doctors?lat=${latitude}&lon=${longitude}&limit=2`, { credentials: 'include' });
                     if (!response.ok) throw new Error();
                     const doctors = await response.json(); 
                     listContainer.innerHTML = '';
@@ -360,7 +369,7 @@
         async function fetchAndDisplayGoals() {
             const goalsList = document.getElementById('goals-list');
             try {
-                const response = await fetch('http://127.0.0.1:5000/goals', { credentials: 'include' });
+                const response = await fetch('/goals', { credentials: 'include' });
                 const goals = await response.json();
                 if (goals.length === 0) {
                     goalsList.innerHTML = `<p class="text-sm text-center text-slate-500 dark:text-slate-400 py-4">No goals set yet. Click '+' to add one!</p>`;
@@ -381,7 +390,7 @@
             const goalText = document.getElementById('goal-text').value;
             const goalTime = document.getElementById('goal-time').value;
             if (!goalText.trim()) return;
-            await fetch('http://127.0.0.1:5000/goals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: goalText, time: goalTime }), credentials: 'include' });
+            await fetch('/goals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: goalText, time: goalTime }), credentials: 'include' });
             if (goalTime) { scheduleNotification(goalText, goalTime); }
             document.getElementById('goal-form').reset();
             closeGoalModal();
@@ -411,14 +420,14 @@
         function closeContactsModal() { contactsModal.classList.add('hidden'); }
         async function fetchAndDisplayContacts() {
             try {
-                const response = await fetch('http://127.0.0.1:5000/contacts', { credentials: 'include' });
+                const response = await fetch('/contacts', { credentials: 'include' });
                 const contacts = await response.json(); contactsList.innerHTML = '';
                 if (contacts.length === 0) { contactsList.innerHTML = '<p class="text-slate-500 dark:text-slate-400">No contacts added yet.</p>'; return; }
                 contacts.forEach(contact => { const el = document.createElement('div'); el.className = 'flex justify-between items-center bg-slate-100/50 dark:bg-slate-800/50 p-2 rounded-lg'; el.innerHTML = `<span class="text-sm font-medium">${contact.name} - ${contact.phone}</span><button onclick="deleteContact('${contact._id}')" class="text-sm text-red-500 hover:text-red-400 font-semibold">Remove</button>`; contactsList.appendChild(el); });
             } catch (error) { contactsList.innerHTML = '<p class="text-red-500">Could not load contacts.</p>'; }
         }
-        addContactForm.addEventListener('submit', async (e) => { e.preventDefault(); const name = document.getElementById('contact-name').value; const phone = document.getElementById('contact-phone').value; await fetch('http://127.0.0.1:5000/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }), credentials: 'include' }); addContactForm.reset(); fetchAndDisplayContacts(); });
-        async function deleteContact(contactId) { if (confirm('Are you sure you want to remove this contact?')) { await fetch(`http://127.0.0.1:5000/contacts/${contactId}`, { method: 'DELETE', credentials: 'include' }); fetchAndDisplayContacts(); } }
+        addContactForm.addEventListener('submit', async (e) => { e.preventDefault(); const name = document.getElementById('contact-name').value; const phone = document.getElementById('contact-phone').value; await fetch('/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone }), credentials: 'include' }); addContactForm.reset(); fetchAndDisplayContacts(); });
+        async function deleteContact(contactId) { if (confirm('Are you sure you want to remove this contact?')) { await fetch(`/contacts/${contactId}`, { method: 'DELETE', credentials: 'include' }); fetchAndDisplayContacts(); } }
         
         const sosMainView = document.getElementById('sos-main-view'); const sosConfirmView = document.getElementById('sos-confirm-view');
         function showSosConfirmView() { sosMainView.classList.add('hidden'); sosConfirmView.classList.remove('hidden'); }
@@ -426,7 +435,7 @@
         function hideEmergencyModal() { document.getElementById('emergency-modal').classList.add('hidden'); setTimeout(showSosMainView, 200); }
         async function sendSosAlert() {
             try {
-                const response = await fetch('http://127.0.0.1:5000/sos-alert', { method: 'POST', credentials: 'include' });
+                const response = await fetch('/sos-alert', { method: 'POST', credentials: 'include' });
                 const result = await response.json(); alert(result.message || 'Alert triggered!'); hideEmergencyModal();
             } catch (error) { alert('An error occurred. Could not send alerts.'); }
         }

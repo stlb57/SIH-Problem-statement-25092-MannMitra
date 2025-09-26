@@ -23,7 +23,7 @@
     <div class="max-w-6xl mx-auto">
         <header class="flex justify-between items-center mb-8">
             <h1 class="text-3xl font-bold">Your Journey & Rewards</h1>
-            <a href="index.html" class="text-gray-400 hover:text-white transition-colors">&larr; Back to Dashboard</a>
+            <a href="/" class="text-gray-400 hover:text-white transition-colors">&larr; Back to Dashboard</a>
         </header>
         <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div class="card p-6 rounded-2xl">
@@ -44,9 +44,9 @@
             const trophiesContainer = document.getElementById('trophies-container');
 
             try {
-                const response = await fetch('http://127.0.0.1:5000/get_my_activity_stats', { credentials: 'include' });
+                const response = await fetch('/get_my_activity_stats', { credentials: 'include' });
                 if (!response.ok) {
-                     if (response.status === 401) window.location.href = 'login.html';
+                     if (response.status === 401) window.location.href = '/login-page';
                      throw new Error("Could not fetch stats");
                 }
                 const stats = await response.json();

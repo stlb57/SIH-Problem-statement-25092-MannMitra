@@ -39,15 +39,15 @@
                 <textarea id="notes" rows="3" class="w-full bg-slate-800/50 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-purple-400 transition border border-white/10" placeholder="e.g., Feeling good about my presentation today."></textarea>
             </div>
             <button type="submit" class="w-full bg-emerald-500 text-white font-semibold text-center py-3 rounded-full hover:bg-emerald-600 transition text-lg">Log My Mood</button>
-            <a href="index.html" class="block text-center mt-4 text-gray-400 hover:text-white">Skip for now</a>
+            <a href="/" class="block text-center mt-4 text-gray-400 hover:text-white">Skip for now</a>
         </form>
     </div>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const response = await fetch('http://127.0.0.1:5000/@me', { credentials: 'include' });
-                if (!response.ok) window.location.href = 'login.html';
-            } catch (error) { window.location.href = 'login.html'; }
+                const response = await fetch('/@me', { credentials: 'include' });
+                if (!response.ok) window.location.href = '/login-page';
+            } catch (error) { window.location.href = '/login-page'; }
         });
 
         document.getElementById('checkin-form').addEventListener('submit', async (e) => {
@@ -56,7 +56,7 @@
             const notes = document.getElementById('notes').value;
             
             try {
-                const response = await fetch('http://127.0.0.1:5000/checkin', {
+                const response = await fetch('/checkin', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ mood, notes }),
@@ -64,7 +64,7 @@
                 });
                 if (!response.ok) throw new Error("Failed to save check-in");
                 alert('Your check-in has been saved!');
-                window.location.href = 'index.html';
+                window.location.href = '/';
             } catch (error) {
                 console.error("Check-in Error:", error);
                 alert("Could not save your check-in. Please try again.");

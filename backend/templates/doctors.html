@@ -27,7 +27,7 @@
             <h1 class="text-3xl font-bold text-purple-400">MannMitra</h1>
             <p class="text-lg text-gray-400">Connect with a Professional</p>
         </div>
-        <a href="index.html" class="bg-slate-800/50 text-white font-semibold py-2 px-6 rounded-full hover:bg-slate-700/50 no-underline backdrop-blur-sm border border-white/10">
+        <a href="/" class="bg-slate-800/50 text-white font-semibold py-2 px-6 rounded-full hover:bg-slate-700/50 no-underline backdrop-blur-sm border border-white/10">
             <i data-feather="arrow-left" class="inline-block -ml-1 mr-2 h-5 w-5"></i>Back to Dashboard
         </a>
     </header>
@@ -56,7 +56,7 @@
             navigator.geolocation.getCurrentPosition(async (position) => {
                 const { latitude, longitude } = position.coords;
                 try {
-                    const response = await fetch(`http://127.0.0.1:5000/doctors?lat=${latitude}&lon=${longitude}`, { credentials: 'include' });
+                    const response = await fetch(`/doctors?lat=${latitude}&lon=${longitude}`, { credentials: 'include' });
                     if (!response.ok) throw new Error('Failed to fetch doctors.');
                     
                     const doctors = await response.json();
@@ -101,7 +101,7 @@
 
         async function startVideoCall(doctorId) {
             try {
-                const response = await fetch(`http://127.0.0.1:5000/start_video_call`, { 
+                const response = await fetch(`/start_video_call`, { 
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ doctor_id: doctorId }),

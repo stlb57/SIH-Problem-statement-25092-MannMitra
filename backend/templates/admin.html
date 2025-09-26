@@ -52,12 +52,12 @@
     <script>
         async function fetchAdminData() {
             try {
-                const meResponse = await fetch('http://127.0.0.1:5000/@me', { credentials: 'include' });
+                const meResponse = await fetch('/@me', { credentials: 'include' });
                 if (!meResponse.ok) throw new Error('Not logged in');
                 const user = await meResponse.json();
                 document.getElementById('welcome-admin').textContent = `Logged in as ${user.username}`;
                 
-                const reportsResponse = await fetch('http://127.0.0.1:5000/admin/reports', { credentials: 'include' });
+                const reportsResponse = await fetch('/admin/reports', { credentials: 'include' });
                 if (reportsResponse.status === 403) {
                     document.querySelector('#reports-table-body').innerHTML = `<tr><td colspan="4" class="text-center p-8 text-red-400">Access Denied. You are not an administrator.</td></tr>`;
                     return;
@@ -119,13 +119,13 @@
                 }
             } catch (error) {
                 console.error("Error:", error);
-                window.location.href = 'login.html';
+                window.location.href = '/login-page';
             }
         }
 
         document.getElementById('logout-btn').addEventListener('click', async () => {
-            await fetch('http://127.0.0.1:5000/logout', { credentials: 'include' });
-            window.location.href = 'login.html';
+            await fetch('/logout', { credentials: 'include' });
+            window.location.href = '/login-page';
         });
 
         document.addEventListener('DOMContentLoaded', fetchAdminData);

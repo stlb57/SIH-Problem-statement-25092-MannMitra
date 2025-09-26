@@ -1,0 +1,13 @@
+certifi
+Flask
+flask_bcrypt
+flask_cors
+flask_login
+pymongo
+python-dotenv
+smolagents
+transformers
+twilio
+gunicorn
+torch
+litellm
